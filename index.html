@@ -106,7 +106,7 @@
 </article>
 </div>
 <details><summary>Evaluation protocol and limitations</summary>
-<p>We held out S11 and S12 from recognizer training. On all 996 clips, zero-shot mean WER was 21.65% with MurmurFlow augmentation and 20.27% with real NAM alone. We selected the MurmurFlow and real-only checkpoints by validation WER after 90,000 and 30,000 fine-tuning updates, respectively.</p>
+<p>We held out S11 and S12 from recognizer training. On the full test set of 996 clips, the Conformer trained with MurmurFlow achieved 15.07% WER on S11 and 22.78% on S12. Mean zero-shot WER was 18.92% with MurmurFlow and 20.27% with real NAM alone. The personalization comparison above comes from a separate run on the new-sentence subset.</p>
 <p>For personalization, we used 393 clips whose transcripts were absent from training. Seven of those sentences also occurred in validation. We selected settings by two-fold cross-validation on the other 603 transcribed clips, then drew one minute per speaker from that pool. Each of three self-training rounds used the most confident 70% of nonempty predictions alongside labeled training data. The update used no manual transcript for the selected minute. The two-speaker result is a proof of concept.</p>
 </details>
 <details><summary>Data and audio preparation</summary><p>StethoText and MultiNAM supplied 15.65 hours of real training audio from ten speakers. MurmurFlow generated 4,998.8 hours from 1.33 million distinct sentences. Its timing model samples phoneme and pause durations. An acoustic flow generates a spectrogram in 32 steps, with phoneme guidance on the first 29 steps, and a vocoder produces the waveform.</p>
