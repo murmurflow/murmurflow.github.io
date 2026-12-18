@@ -348,7 +348,7 @@ document.body.append(quick)
 const anchors=Array.from(quick.querySelectorAll('a'))
 const sections=anchors.map(link=>document.querySelector(link.hash))
 function followPage(){
- quick.hidden=scrollY<$('top').offsetHeight-12
+ quick.hidden=scrollY<$('top').offsetHeight-52
  const active=sections.reduce((index,el,i)=>el.getBoundingClientRect().top<=80?i:index,0)
  anchors.forEach((link,i)=>{
   if(i===active)link.setAttribute('aria-current','location')
