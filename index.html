@@ -35,7 +35,7 @@
 <div id="triplet" class="trio"></div>
 <div class="actions"><button class="seq" id="sequence"></button><span class="note" id="phones">Headphones recommended. Playback levels are balanced for comparison.</span></div>
 </div>
-<p class="caption">These three sentences occur in the training recordings of speaker S1. They illustrate the sound of each method. The evaluation below uses separate sentences.</p>
+<p class="caption">All five sentences come from speaker S1’s training recordings. For each one, we checked that the full spoken recording used by HuBERT matches the text given to MurmurFlow. We used separate sentences to measure word error rate.</p>
 <div class="pair results">
 <article><h3>How well do the words survive?</h3>
 <p>We used a separate Whisper-small recognizer fine-tuned on real NAM to transcribe both generators’ outputs. MurmurFlow had fewer word errors in all ten voices.</p>
@@ -115,6 +115,6 @@
 </main>
 <footer><div class="wrap"><span>MurmurFlow &nbsp; / &nbsp; Interspeech 2027</span><span>Supplementary material</span><a href="#top">Back to top ↑</a></div></footer>
 <audio id="audio" preload="none"></audio><div class="sr" role="status" id="notice"></div>
-<script src="samples.js"></script>
+<script src="samples.js?v=5"></script>
 <script src="app.js"></script>
 </body></html>
