@@ -39,6 +39,7 @@ function tabs(id,options,choose,start=0){
  pick(start)
 }
 function time(s){return s.toFixed(2)+' s'}
+const paperRef=document.querySelector('#listen .paper-ref').outerHTML
 function player(key,title,ours=false){
  const sample=meta[key], dark=(key.startsWith('r')&&key.length===2)||key.startsWith('pace')
  const spec=sample.spec?'<div class="spec"><canvas aria-label="Spectrogram from 0 to 5 kHz. Brighter colors indicate a stronger signal." role="img"></canvas><span>5 kHz</span><span>0 Hz</span><div class="cursor"></div></div><div class="spectime"><span>0 s</span><span>'+time(sample.seconds)+'</span></div>':''
@@ -46,7 +47,7 @@ function player(key,title,ours=false){
  sample.peaks.forEach((v,i)=>{const h=Math.max(2,49*v/255);bars+='M'+(i*3+1)+' '+(50-h)+'v'+2*h})
  const graph='<svg aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none"><defs><path id="bars-'+key+'" d="'+bars+'" stroke-width="2.1" stroke-linecap="round"/><clipPath id="clip-'+key+'"><rect width="0" height="100"/></clipPath></defs><use href="#bars-'+key+'" stroke="'+(dark?'#8ebeb7':ours?'#54a68e':'#8ba6a2')+'"/><use href="#bars-'+key+'" stroke="'+(dark?'#e2f598':'#004a41')+'" clip-path="url(#clip-'+key+')"/></svg>'
  return '<div id="p-'+key+'" class="player '+(ours?'ours':'')+'" data-key="'+key+'">'+spec+
- '<div class="ptitle"><span>'+title+'</span><span class="time">'+time(sample.seconds)+'</span></div>'+
+ '<div class="ptitle"><span>'+title+'</span>'+(key.startsWith('hub')?paperRef:'')+'<span class="time">'+time(sample.seconds)+'</span></div>'+
  '<div class="transport"><button class="play" type="button" aria-label="Play '+title+'">'+play+'</button><div class="wave">'+graph+
  '<input type="range" min="0" max="'+sample.seconds+'" step="0.01" value="0" aria-label="Seek '+title+'"></div></div></div>'
 }
@@ -330,7 +331,7 @@ artwork()
 buildListening()
 buildEvidence()
 stepper('step','sentence',pairAt);pairAt(0)
-$('quality').innerHTML=bar('HuBERT',111.2,120)+bar('MurmurFlow',38.9,120,true)
+$('quality').innerHTML=bar('HuBERT&nbsp;'+paperRef,111.2,120)+bar('MurmurFlow',38.9,120,true)
 $('guide').innerHTML=bar('No guidance',45.99,50,false,2)+bar('With guidance',33.75,50,true,2)
 tabs('experiment',['Frequency bands','Temporal detail'],signal)
 tabs('conditions',['Quiet','Median','Loud'],i=>display('render',player('r'+i,['10th percentile','50th percentile','90th percentile'][i])))

@@ -9,7 +9,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>MurmurFlow: A Phoneme-Guided Synthesis Model for Non-Audible Murmur Recognition</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <a href="#listen" class="skip">Skip to audio</a>
@@ -29,13 +29,14 @@
 <section id="listen" class="wrap">
 <div class="eyebrow">01 &nbsp; / &nbsp; Audio comparison</div>
 <h2>One sentence, three recordings</h2>
-<p class="lede">Listen to a real non-audible murmur (NAM) and two synthetic versions in the same voice. HuBERT uses a spoken recording of the sentence. MurmurFlow starts from text.</p>
+<p class="lede">Listen to a real non-audible murmur (NAM) and two synthetic versions in the same voice. HuBERT-based augmentation&nbsp;<a class="paper-ref" href="#nam-augmentation" aria-label="Reference 1, Shah et al., Interspeech 2024">[1]</a> uses a spoken recording of the sentence. MurmurFlow starts from text.</p>
 <div class="listenbox">
 <div class="promptbar"><div><div class="label" id="counter"></div><p class="quote" aria-live="polite" id="prompt"></p></div><div class="arrows" id="step"></div></div>
 <div id="triplet" class="trio"></div>
 <div class="actions"><button class="seq" id="sequence"></button><span class="note" id="phones">Headphones recommended. Playback levels are balanced for comparison.</span></div>
 </div>
 <p class="caption">All five sentences come from speaker S1’s training recordings. For each one, we checked that the full spoken recording used by HuBERT matches the text given to MurmurFlow. We used separate sentences to measure word error rate.</p>
+<p class="caption paper-source" id="nam-augmentation" tabindex="-1"><strong>[1]</strong> Shah, N., Karande, S., and Gandhi, V. <a href="https://www.isca-archive.org/interspeech_2024/shah24_interspeech.html" target="_blank" rel="noopener noreferrer">Towards Improving NAM-to-Speech Synthesis Intelligibility using Self-Supervised Speech Models</a>. <i>Interspeech 2024</i>, pp. 2470–2474.</p>
 </section>
 <div class="tint">
 <section class="wrap" id="signal">
@@ -209,5 +210,5 @@
 <footer><div class="wrap"><span>MurmurFlow &nbsp; / &nbsp; Interspeech 2027</span><span>Supplementary material</span><a href="#top">Back to top ↑</a></div></footer>
 <audio id="audio" preload="none"></audio><div class="sr" role="status" id="notice"></div>
 <script src="samples.js?v=6"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body></html>
