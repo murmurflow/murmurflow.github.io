@@ -9,14 +9,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>MurmurFlow: A Phoneme-Guided Synthesis Model for Non-Audible Murmur Recognition</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <a href="#listen" class="skip">Skip to audio</a>
 <header id="top">
 <svg class="field" aria-hidden="true" viewBox="0 0 920 510" preserveAspectRatio="none" id="ribbon"></svg>
 <div class="wrap">
-<nav aria-label="Sections"><a class="brand" href="#top" aria-label="MurmurFlow home"><svg viewBox="0 0 42 30" aria-hidden="true"><path d="M2 13v4m6-9v14m6-20v26m6-20v14m6-17v20m6-15v10m6-7v4"/></svg> MurmurFlow</a><div class="links"><a href="#listen">Samples</a><a href="#signal">Acoustics</a><a href="#control">Recording conditions</a><a href="#adapt">Personalization</a></div><span class="internal">Audio samples</span></nav>
+<nav aria-label="Sections"><a class="brand" href="#top" aria-label="MurmurFlow home"><svg viewBox="0 0 42 30" aria-hidden="true"><path d="M2 13v4m6-9v14m6-20v26m6-20v14m6-17v20m6-15v10m6-7v4"/></svg> MurmurFlow</a><div class="links"><a href="#listen">Samples</a><a href="#signal">Acoustics</a><a href="#control">Variation</a><a href="#guidance">Guidance</a><a href="#adapt">Personalization</a></div><span class="internal">Audio samples</span></nav>
 <div class="intro">
 <h1><em>MurmurFlow:</em> A Phoneme-Guided Synthesis Model<br class="titlebreak"> for Non-Audible Murmur Recognition</h1>
 <p class="status">Interspeech 2027 · Supplementary material</p>
@@ -36,24 +36,34 @@
 <div class="actions"><button class="seq" id="sequence"></button><span class="note" id="phones">Headphones recommended. Playback levels are balanced for comparison.</span></div>
 </div>
 <p class="caption">All five sentences come from speaker S1’s training recordings. For each one, we checked that the full spoken recording used by HuBERT matches the text given to MurmurFlow. We used separate sentences to measure word error rate.</p>
-<div class="pair results">
-<article><h3>How well do the words survive?</h3>
-<p>We used a separate Whisper-small recognizer fine-tuned on real NAM to transcribe both generators’ outputs. MurmurFlow had fewer word errors in all ten voices.</p>
-<div class="label">Mean word error rate (WER) &nbsp; / &nbsp; lower is better</div>
-<div id="quality"></div>
-<p class="caption">11,778 LJ Speech sentences per voice, absent from real NAM training. Extra words inserted by the recognizer can push WER above 100%.</p></article>
-<article><h3>Does phoneme guidance help?</h3>
-<p>During synthesis, a phoneme recognizer checks the predicted final spectrogram. We trained small recognizers on synthetic NAM alone and tested them on real NAM.</p>
-<div class="label">Validation word error rate &nbsp; / &nbsp; lower is better</div>
-<div id="guide"></div>
-<p class="caption">The reduction was 12.24 percentage points on 596 clips. We used 11,269 prompts, one run without guidance and two runs with guidance at strength 0.2.</p></article>
-</div>
 </section>
 <div class="tint">
 <section class="wrap" id="signal">
 <div class="eyebrow">02 &nbsp; / &nbsp; Inside a murmur</div>
-<h2>What makes a murmur hard to recognize?</h2>
-<p class="lede">Most NAM energy lies below 1 kHz. We tested how much phonetic information survives changes in frequency and time on 596 clips, then compared how speakers pace the same words.</p>
+<h2>What changes when we murmur?</h2>
+<p class="lede">When we speak aloud, vibrating vocal folds produce a regular pattern of harmonics. In a murmur, the vocal folds stay still. Air passing through the vocal tract creates a faint sound that reaches a contact microphone through the tissue behind the ear.</p>
+<div class="panel duel">
+<div class="promptbar"><div><div class="label">The same words &nbsp; / &nbsp; Two different speakers</div>
+<p class="quote">“Should be a part of the whole scheme of the book.”</p></div>
+<button class="seq" id="both"></button></div>
+<div id="compare"></div>
+<p class="caption">Select a word to listen from that point. The moving line follows playback. Each plot has its own time scale, with brighter colors marking stronger energy relative to that clip’s peak. Word boundaries are approximate.</p>
+</div>
+<div class="pair study energy">
+<article><h3>Where is the energy?</h3>
+<p>Find the dashed line at 1 kHz in the spectrograms. The bright stripes in ordinary speech extend well beyond it. Most of the murmur lies below it. We checked this pattern across three recording collections.</p>
+<p class="insight"><strong>Why it matters</strong> A recognizer has to distinguish sounds using small changes in a narrow range of frequencies.</p>
+<p class="caption">For each clip, we averaged the spectrum of its loudest 30% of frames and measured the fraction of energy at or above each frequency. Each curve shows the median across clips. The corpora differ in speakers and recording equipment.</p></article>
+<article class="panel"><div class="label">Energy at or above the selected frequency (%)</div>
+<div id="spectrumPlot" class="curve"></div>
+<div class="readout" id="energyValues" aria-live="polite"></div>
+<div class="handle"><label for="frequency">Frequency</label><output id="cutoff" for="frequency"></output><button id="homeHz">Reset to 1 kHz</button></div>
+<input type="range" class="slider" id="frequency" min="0" max="128" value="32" step="1">
+<div class="scale"><span>0 Hz</span><span>4 kHz</span></div></article>
+</div>
+<div class="rule"></div>
+<h3>Which details carry the words?</h3>
+<p class="lede">A sound can be faint and still matter. We changed selected frequencies or blurred rapid changes in time, then measured how often a phoneme recognizer misread the sounds in 596 real NAM clips.</p>
 <div class="tabs" id="experiment" role="group" aria-label="Select an acoustic experiment"></div>
 <div class="pair feature">
 <article><h3 id="question"></h3><p id="explain"></p><div id="measure" class="label">Phoneme error rate &nbsp; / &nbsp; lower is better</div>
@@ -68,9 +78,21 @@
 </div>
 <div class="dark">
 <section class="wrap" id="control">
-<div class="eyebrow">03 &nbsp; / &nbsp; Recording conditions</div>
-<h2>Same voice, different recording levels</h2>
-<p class="lede">Even for one speaker, band levels and noise floors change from clip to clip. Within-speaker differences account for <strong>65% of the variance</strong> in these features. MurmurFlow takes a recording vector <i>r</i> from a reference clip to reproduce this variation.</p>
+<div class="eyebrow">03 &nbsp; / &nbsp; Variation across recordings</div>
+<h2>Why does the same sentence sound different?</h2>
+<p class="lede">Two people can murmur the same words at different speeds. Even for one person, the signal can change as the microphone shifts or the background noise changes.</p>
+<div class="pair study voices">
+<article class="panel"><div class="label">StethoText &nbsp; / &nbsp; Three speakers</div>
+<p class="quote">“And there was a dog that barked.”</p>
+<div class="tabs compact" id="paceChoice" role="group" aria-label="Compare the same sentence across three speakers"></div><div id="pacePlayers"></div>
+<p class="caption">Listen for the pauses between words. The durations include pauses. We adjusted gain for playback and left each speaker’s timing intact.</p>
+</article>
+<article><h3>How much does pace vary?</h3>
+<p>Across 11,018 aligned recordings, speakers averaged <strong>8.2 to 12.3 phonemes per second</strong> of active speech. Pauses accounted for <strong>8% to 25%</strong> of their recording time.</p>
+<p class="insight"><strong>How MurmurFlow uses this</strong> The text tells us which sounds to produce. The timing model predicts how long the sounds and pauses last together, so the pauses can vary with the pace of nearby words.</p></article></div>
+<div class="rule"></div>
+<h3>Same voice, different recording levels</h3>
+<p class="lede">For each clip, we measure the average level in each frequency band group and use its 10th percentile as an estimate of the background level. Within-speaker differences account for <strong>65% of the variance</strong> in these features. MurmurFlow takes a recording vector <i>r</i> from a reference clip to reproduce this variation.</p>
 <div class="pair feature">
 <article class="panel"><div class="label">S9 &nbsp; / &nbsp; MurmurFlow synthesis</div>
 <p class="quote">“The goat ate a green coat.”</p>
@@ -85,11 +107,81 @@
 <p class="caption">Each point groups 5% of clips by reference level. Level combines the means and floors of the eight lowest mel-band groups. Across the 16 individual features, the mean correlation was 0.971.</p>
 </article>
 </div>
+<div class="pair study outline">
+<article><h3>Can one sound have a fixed spectrum?</h3>
+<p>Giving each sound a fixed spectrum misses much of the variation in real NAM. MurmurFlow predicts a spectral pattern for each sound using the surrounding text, the speaker and the recording vector.</p>
+<p class="insight"><strong>Why add noise?</strong> Even this prediction leaves variation unexplained. Starting each synthesis from fresh noise lets the decoder produce different renditions around the predicted pattern.</p></article>
+<article class="panel">
+<div class="label">Spectral variance explained &nbsp; / &nbsp; 596 validation clips</div>
+<div id="explained"></div>
+<p class="caption">We compared a fixed average for each token with the generator’s prediction over 292,262 aligned frames. Tokens include phonemes, pauses and transitions. The unexplained fraction includes both real fluctuations and prediction errors.</p>
+</article>
+</div>
 </section>
 </div>
+<section class="wrap" id="guidance">
+<div class="eyebrow">04 &nbsp; / &nbsp; Phoneme guidance</div>
+<h2>How do we keep the words intact?</h2>
+<p class="lede">A single sound can change <em>goat</em> into <em>coat</em>. If that happens in a generated clip, its training transcript no longer matches the audio. We first measured which phonemes, the sounds that distinguish words, a recognizer confuses in real NAM.</p>
+<div class="pair study">
+<article class="panel">
+<div class="label">Select a pair of sounds</div>
+<div class="tabs compact" id="soundPairs" role="group" aria-label="Consonant pairs"></div>
+<div id="substitutions" aria-live="polite"></div>
+<p class="caption">The words illustrate the sound contrast. Counts cover every occurrence of each reference phoneme in 596 real validation recordings.</p>
+</article>
+<article><h3>Which sounds get mixed up?</h3>
+<p id="confusionText"></p>
+<p class="insight"><strong>How MurmurFlow uses this</strong> A phoneme recognizer trained on real NAM checks the whole sequence of sounds against the text while MurmurFlow generates the clip.</p></article>
+</div>
+<div class="pair study predict">
+<article><h3>Why predict the finished spectrogram?</h3>
+<p>The decoder starts from noise. Early on, a recognizer struggles to identify the sounds. At each guided step, MurmurFlow predicts the complete spectrogram from the current direction of change. The recognizer scores that prediction and guides the next step.</p>
+<p class="insight"><strong>Halfway from noise to NAM</strong> The phoneme error rate was <b>38.4%</b> on the noisy spectrogram and <b>19.5%</b> on the predicted final spectrogram.</p>
+<p class="caption">We mixed noise with 596 real spectrograms, keeping the phoneme timings fixed. The curves show how clearly the recognizer reads each input in this controlled test. Extra predictions can push the error rate above 100%.</p></article>
+<article class="panel">
+<div class="label">Phoneme error rate (%) &nbsp; / &nbsp; Lower is better</div>
+<div id="flowPlot" class="curve"></div>
+<div id="flowValues" class="readout" aria-live="polite"></div>
+<div class="handle"><label for="flowStep">Fraction of the path</label><output id="flowValue" for="flowStep"></output><button id="midpoint">Halfway</button></div>
+<input type="range" class="slider" id="flowStep" min="0" max="10" value="5" step="1">
+<div class="scale"><span>Mostly noise</span><span>Nearly complete</span></div>
+</article>
+</div>
+<div class="rule"></div>
+<h3>Does this help recover the words?</h3>
+<p class="lede">We measured word error rate (WER) in two directions. First, we trained on real NAM and tested on synthetic clips. Then we trained on synthetic NAM and tested on real recordings.</p>
+<div class="pair results">
+<article><h3>Testing on synthetic NAM</h3>
+<p>We fine-tuned Whisper-small on real NAM and used it to transcribe both generators’ outputs. MurmurFlow had fewer word errors in all ten voices.</p>
+<div class="label">Mean word error rate (WER) &nbsp; / &nbsp; lower is better</div>
+<div id="quality"></div>
+<p class="caption">11,778 LJ Speech prompts per voice, absent from real NAM training. Insertions can push WER above 100%. Excluding 29 prompts with omitted parenthetical phrases left both means unchanged at the precision shown.</p></article>
+<article><h3>Learning from synthetic NAM</h3>
+<p>We trained smaller recognizers on synthetic NAM alone, using the same sentences with and without guidance. We then tested them on real NAM.</p>
+<div class="label">Validation word error rate &nbsp; / &nbsp; lower is better</div>
+<div id="guide"></div>
+<p class="caption">At guidance strength 0.2, WER fell by 12.24 percentage points on 596 real validation clips. We used 11,269 prompts, one run without guidance and two with guidance.</p></article>
+</div>
+</section>
+<div class="tint">
 <section class="wrap" id="adapt">
-<div class="eyebrow">04 &nbsp; / &nbsp; Personalization</div>
-<h2>What can one minute of NAM change?</h2>
+<div class="eyebrow">05 &nbsp; / &nbsp; Personalization</div>
+<h2>What happens with a new speaker?</h2>
+<div class="pair study people">
+<article><h3>How much does familiarity help?</h3>
+<p>For each of ten speakers, we compared two small phoneme classifiers. Only one had seen recordings from that speaker during training. We kept the number of training frames equal. Leaving the speaker out lowered frame-level phoneme accuracy by <strong>5 to 27 percentage points</strong>.</p>
+<p class="insight"><strong>Why personalize?</strong> People produce the same sound differently. We tested whether a short sample of a new speaker’s NAM could help a full recognizer learn how that person murmurs.</p>
+<p class="caption">This test measures phoneme classification on short segments, separate from word recognition below. Each point averages two runs. Select a row to see the scores and their difference. S4 and S8 each had only three validation clips.</p></article>
+<article class="panel">
+<div class="label">Phoneme classification accuracy &nbsp; / &nbsp; Higher is better</div>
+<div class="key"><span>Left out</span><span>Included in training</span></div>
+<div class="axis" aria-hidden="true"><span>0%</span><span>35%</span><span>70%</span><b>Drop</b></div><div id="speakerChart" role="group" aria-label="Choose a speaker to compare training conditions"></div>
+<div id="speakerData" aria-live="polite"></div>
+</article>
+</div>
+<div class="rule"></div>
+<h3>What can one minute of NAM change?</h3>
 <p class="lede">After selecting settings on separate labeled clips, we adapted the recognizer with one minute of untranscribed NAM from each of two new speakers. On sentences absent from training, mean word error rate fell from <strong>26.73% to 19.39%</strong>, a relative reduction of 27.5%.</p>
 <div class="pair feature">
 <article class="panel" id="transcripts">
@@ -110,11 +202,12 @@
 <p>For personalization, we used 393 clips whose transcripts were absent from training. Seven of those sentences also occurred in validation. We selected settings by two-fold cross-validation on the other 603 transcribed clips, then drew one minute per speaker from that pool. Each of three self-training rounds used the most confident 70% of nonempty predictions alongside labeled training data. The update used no manual transcript for the selected minute. The two-speaker result is a proof of concept.</p>
 </details>
 <details><summary>Data and audio preparation</summary><p>StethoText and MultiNAM supplied 15.65 hours of real training audio from ten speakers. MurmurFlow generated 4,998.8 hours from 1.33 million distinct sentences. Its timing model samples phoneme and pause durations. An acoustic flow generates a spectrogram in 32 steps, with phoneme guidance on the first 29 steps, and a vocoder produces the waveform.</p>
-<p>All audio on this page is 16 kHz mono. We adjusted playback gain for the matched samples, the three speaker timing examples and the held-out recordings. The frequency and temporal examples share a gain, as do the three recording conditions. The spectrograms show the displayed waveforms. The reported scores come from the full experiments, independently of playback gain.</p></details>
+<p>All audio on this page is 16 kHz mono. We adjusted playback gain for the matched samples, the three speaker timing examples and the held-out recordings. The frequency and temporal examples share a gain, as do the three recording conditions. The spectrograms show how energy changes over time and frequency. The ordinary speech example is LJ Speech 1.1, clip LJ001-0174, by Keith Ito and Linda Johnson. We compare it with the same words murmured by S1. Word timings come from automatic alignments. The reported scores are independent of playback gain.</p></details>
 </section>
+</div>
 </main>
 <footer><div class="wrap"><span>MurmurFlow &nbsp; / &nbsp; Interspeech 2027</span><span>Supplementary material</span><a href="#top">Back to top ↑</a></div></footer>
 <audio id="audio" preload="none"></audio><div class="sr" role="status" id="notice"></div>
-<script src="samples.js?v=5"></script>
-<script src="app.js"></script>
+<script src="samples.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body></html>
